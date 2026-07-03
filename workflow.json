@@ -1,0 +1,139 @@
+{
+  "name": "Bot Tours con IA - WhatsApp + Gmail + Notion + GPT",
+  "nodes": [
+    {
+      "parameters": {
+        "labelNames": [
+          "Conversaciones"
+        ],
+        "format": "resolved"
+      },
+      "id": "1",
+      "name": "Gmail Watcher",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1,
+      "position": [
+        100,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "path": "incoming-whatsapp",
+        "method": "POST"
+      },
+      "id": "2",
+      "name": "WhatsApp Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "database",
+        "operation": "getAll",
+        "databaseId": "Tours"
+      },
+      "id": "3",
+      "name": "Obtener Tours",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 1,
+      "position": [
+        300,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Eres un asistente experto en turismo. A partir de una base de datos de tours con descripciones, mejoras y links de pago, responde consultas de clientes de forma clara y profesional."
+          },
+          {
+            "role": "user",
+            "content": "{{$json[\"mensaje\"]}}"
+          }
+        ]
+      },
+      "id": "4",
+      "name": "IA Generar Respuesta",
+      "type": "n8n-nodes-base.openai",
+      "typeVersion": 1,
+      "position": [
+        500,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "text": "={{$json[\"choices\"][0][\"message\"][\"content\"]}}"
+      },
+      "id": "5",
+      "name": "Enviar Respuesta Cliente",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        700,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "databaseId": "RespuestasHistoricas",
+        "properties": {
+          "Consulta": "={{$json[\"mensaje\"]}}",
+          "Respuesta": "={{$node[\"IA Generar Respuesta\"].json[\"choices\"][0][\"message\"][\"content\"]}}",
+          "Canal": "={{$json[\"canal\"]}}"
+        }
+      },
+      "id": "6",
+      "name": "Registrar en Notion",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 1,
+      "position": [
+        900,
+        200
+      ]
+    }
+  ],
+  "connections": {
+    "Gmail Watcher": {
+      "main": [
+        [
+          "Obtener Tours"
+        ]
+      ]
+    },
+    "WhatsApp Webhook": {
+      "main": [
+        [
+          "Obtener Tours"
+        ]
+      ]
+    },
+    "Obtener Tours": {
+      "main": [
+        [
+          "IA Generar Respuesta"
+        ]
+      ]
+    },
+    "IA Generar Respuesta": {
+      "main": [
+        [
+          "Enviar Respuesta Cliente"
+        ],
+        [
+          "Registrar en Notion"
+        ]
+      ]
+    }
+  },
+  "active": false
+}
