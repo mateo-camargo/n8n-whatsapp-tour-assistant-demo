@@ -25,9 +25,11 @@ Gmail Watcher ─────┘
 ## Stack
 n8n · OpenAI (GPT) · Notion · WhatsApp (HTTP API) · Gmail
 
+> The LLM step is OpenAI-compatible, so any provider can plug in. My production bots run GLM-5.3-flash through Ollama Cloud.
+
 ## Run it
 1. Import `workflow.json` into your n8n.
-2. Copy `.env.example` → set your own credentials in n8n's Credentials manager (this template ships none).
+2. Set your own credentials in n8n's Credentials manager (this template ships none).
 3. Create two Notion databases: one for tour/availability data, one for the response history log. Point
    the `databaseId` fields at your own database IDs.
 4. Connect your WhatsApp send channel (WhatsApp Cloud API, Evolution API, Twilio, etc. — swap the HTTP
@@ -42,4 +44,4 @@ n8n · OpenAI (GPT) · Notion · WhatsApp (HTTP API) · Gmail
 ## License
 MIT — use it, fork it, build on it.
 
-— **Mateo Camargo** · AI Automation Engineer · [LinkedIn](https://linkedin.com/in/mateo-camargo) · [site](https://synthory.notion.site/mateo-camargo)
+— **Mateo Camargo** · AI Automation Engineer · [LinkedIn](https://linkedin.com/in/mateo-camargo) · [site](https://mateo-camargo.com)
